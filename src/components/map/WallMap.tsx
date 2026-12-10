@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Maximize2, Minimize2 } from 'lucide-react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import 'leaflet.markercluster'
 
 type Wall = {
   id: string
@@ -92,6 +93,18 @@ export default function WallMap({
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map)
 
+    const markerGroup = L.markerClusterGroup({
+      maxClusterRadius: 60,
+      spiderfyOnMaxZoom: true,
+      iconCreateFunction: (cluster) =>
+        L.divIcon({
+          className: 'walltrack-marker-cluster',
+          html: `<span title="${cluster.getChildCount()} walls in this area" aria-label="${cluster.getChildCount()} walls in this area">${cluster.getChildCount()}</span>`,
+          iconSize: L.point(42, 42),
+        }),
+    })
+    const markerById = new Map<string, L.Marker>()
+
     for (const wall of walls) {
       const popup = L.DomUtil.create('div', 'min-w-[180px] text-black')
       const code = L.DomUtil.create('p', 'text-xs font-semibold text-gray-500', popup)
@@ -108,16 +121,17 @@ export default function WallMap({
       const status = L.DomUtil.create('p', 'mt-2 text-xs font-semibold', popup)
       status.textContent = `Status: ${wall.status.replaceAll('_', ' ')}`
 
-      L.marker([wall.latitude, wall.longitude], { icon: wallIcon })
-        .addTo(map)
+      const marker = L.marker([wall.latitude, wall.longitude], { icon: wallIcon })
         .bindPopup(popup)
+      markerById.set(wall.id, marker)
+      markerGroup.addLayer(marker)
     }
+    map.addLayer(markerGroup)
 
     const selectedWall = walls.find((wall) => wall.id === selectedWallId)
-    if (selectedWall) {
-      map.flyTo([selectedWall.latitude, selectedWall.longitude], 16, {
-        duration: 1,
-      })
+    const selectedMarker = selectedWall && markerById.get(selectedWall.id)
+    if (selectedMarker) {
+      markerGroup.zoomToShowLayer(selectedMarker, () => selectedMarker.openPopup())
     } else if (walls.length > 0) {
       const bounds = L.latLngBounds(
         walls.map((wall) => [wall.latitude, wall.longitude])

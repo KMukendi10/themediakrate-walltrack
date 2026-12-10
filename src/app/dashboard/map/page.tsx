@@ -149,14 +149,14 @@ async function MapContent({
               </h2>
 
               <p className="mt-1 text-xs text-gray-500">
-                Select a marker to view its wall details.
+                Select a cluster to zoom in, or a marker to view its wall details.
               </p>
             </div>
 
             <div className="flex items-center gap-4 text-xs text-gray-400">
               <span className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#E7FF3C]" />
-                Registered wall
+                Wall or clustered wall count
               </span>
             </div>
           </div>

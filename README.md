@@ -109,6 +109,8 @@ The unit tests cover date formatting and project and inspection input validation
 
 The application uses `profiles`, `user_preferences`, `clients`, `company_settings`, `walls`, `projects`, `wall_projects`, `inspections`, and `wall_photos` tables, plus the private `wall-photos` Storage bucket. This schema is inferred from application queries; migrations and generated database types are not included.
 
+Administrators can import the 92 locations in The Media Krate's December 2026 site inventory from **Wall Management → Import TMK inventory**. The importer keeps every spreadsheet entry, including co-located entries, and can be run again safely; imported rows retain their source index in the description. Imported locations appear in the wall directory and on the map.
+
 Before deploying a public demo:
 
 1. Use a separate Supabase project populated only with synthetic walls, clients, employees, projects, and inspection photos.

@@ -20,6 +20,7 @@ import { redirect } from 'next/navigation'
 
 import Sidebar from '@/components/dashboard/Sidebar'
 import Topbar from '@/components/dashboard/Topbar'
+import ImportTmkInventoryButton from '@/components/dashboard/ImportTmkInventoryButton'
 
 type WallsPageProps = {
   searchParams: Promise<{
@@ -234,13 +235,16 @@ async function WallsContent({
             </div>
 
             {isAdmin && (
-              <Link
-                href="/dashboard/walls/new"
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#E7FF3C] px-5 py-3 text-sm font-bold text-black transition hover:bg-[#d6ed32]"
-              >
-                <Plus size={18} />
-                Add New Wall
-              </Link>
+              <div className="flex flex-wrap items-start gap-3">
+                <ImportTmkInventoryButton />
+                <Link
+                  href="/dashboard/walls/new"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#E7FF3C] px-5 py-3 text-sm font-bold text-black transition hover:bg-[#d6ed32]"
+                >
+                  <Plus size={18} />
+                  Add New Wall
+                </Link>
+              </div>
             )}
           </div>
 
