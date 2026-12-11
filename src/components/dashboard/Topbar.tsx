@@ -6,7 +6,6 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { LogOut, Menu, UserCircle } from 'lucide-react'
 import WorkspaceSearch from './WorkspaceSearch'
-import RecentUpdates from './RecentUpdates'
 import { NAVIGATION_TOGGLE_EVENT } from './navigation-events'
 import { createClient } from '@/lib/supabase/client'
 
@@ -87,8 +86,6 @@ export default function Topbar({ email }: TopbarProps) {
         <div className="hidden sm:block">
           <WorkspaceSearch />
         </div>
-        <RecentUpdates />
-
         <div
           ref={accountMenuRef}
           className="relative border-l border-white/10 pl-3 md:pl-6"

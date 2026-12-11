@@ -5,11 +5,8 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
-  LayoutDashboard,
   Map,
   PanelsTopLeft,
-  BriefcaseBusiness,
-  ClipboardCheck,
   Users,
   Settings,
   MapPin,
@@ -19,29 +16,14 @@ import { NAVIGATION_TOGGLE_EVENT } from './navigation-events'
 
 const navigation = [
   {
-    title: 'Overview',
-    href: '/dashboard',
-    icon: LayoutDashboard,
-  },
-  {
-    title: 'Wall Management',
-    href: '/dashboard/walls',
-    icon: PanelsTopLeft,
-  },
-  {
     title: 'Wall Map',
     href: '/dashboard/map',
     icon: Map,
   },
   {
-    title: 'Projects',
-    href: '/dashboard/projects',
-    icon: BriefcaseBusiness,
-  },
-  {
-    title: 'Inspections',
-    href: '/dashboard/inspections',
-    icon: ClipboardCheck,
+    title: 'Wall Management',
+    href: '/dashboard/walls',
+    icon: PanelsTopLeft,
   },
   {
     title: 'Employees',
@@ -174,7 +156,7 @@ export default function Sidebar() {
             Wall Tracking System
           </div>
           <p className="mt-2 text-[11px] leading-5 text-gray-500">
-            Manage advertising locations, projects and field operations.
+            Find and manage Media Krate wall locations.
           </p>
         </div>
 

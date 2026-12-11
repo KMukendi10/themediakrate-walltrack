@@ -28,12 +28,7 @@ export async function GET(request: Request) {
   }
 
   const pattern = `%${query.replace(/[\\%_]/g, '\\$&')}%`
-  const [
-    wallsByNameResult,
-    wallsByCodeResult,
-    projectsResult,
-    clientsResult,
-  ] = await Promise.all([
+  const [wallsByNameResult, wallsByCodeResult] = await Promise.all([
     auth.supabase
       .from('walls')
       .select('id, wall_code, name')
@@ -44,23 +39,11 @@ export async function GET(request: Request) {
       .select('id, wall_code, name')
       .ilike('wall_code', pattern)
       .limit(5),
-    auth.supabase
-      .from('projects')
-      .select('id, project_name, status')
-      .ilike('project_name', pattern)
-      .limit(5),
-    auth.supabase
-      .from('clients')
-      .select('id, name')
-      .ilike('name', pattern)
-      .limit(5),
   ])
 
   const queryError =
     wallsByNameResult.error ||
-    wallsByCodeResult.error ||
-    projectsResult.error ||
-    clientsResult.error
+    wallsByCodeResult.error
 
   if (queryError) {
     console.error('Workspace search error:', queryError)
@@ -88,25 +71,6 @@ export async function GET(request: Request) {
       href: `/dashboard/walls/${wall.id}`,
     }))
   )
-  results.push(
-    ...(projectsResult.data ?? []).map((project): SearchResult => ({
-      id: project.id,
-      type: 'Project',
-      title: project.project_name,
-      detail: project.status.replace('_', ' '),
-      href: `/dashboard/projects/${project.id}`,
-    }))
-  )
-  results.push(
-    ...(clientsResult.data ?? []).map((client): SearchResult => ({
-      id: client.id,
-      type: 'Client',
-      title: client.name,
-      detail: 'Client',
-      href: `/dashboard/projects?search=${encodeURIComponent(client.name)}`,
-    }))
-  )
-
   if (auth.role === 'admin') {
     const [namesResult, emailsResult] = await Promise.all([
       auth.supabase

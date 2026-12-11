@@ -154,6 +154,16 @@ export default function WallMap({
       const status = L.DomUtil.create('p', 'mt-2 text-xs font-semibold', popup)
       status.textContent = `Status: ${wall.status.replaceAll('_', ' ')}`
 
+      const streetView = L.DomUtil.create(
+        'a',
+        'mt-3 inline-block text-xs font-semibold text-blue-700 underline',
+        popup
+      )
+      streetView.href = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${wall.latitude},${wall.longitude}`
+      streetView.target = '_blank'
+      streetView.rel = 'noopener noreferrer'
+      streetView.textContent = 'Open Street View'
+
       const marker = L.marker([wall.latitude, wall.longitude], { icon: wallIcon })
         .setZIndexOffset(1000)
         .bindPopup(popup)
@@ -220,7 +230,7 @@ export default function WallMap({
   return (
     <div
       ref={mapShellRef}
-      className="walltrack-map-shell relative h-full min-h-[500px] overflow-hidden rounded-xl border border-white/10"
+      className="walltrack-map-shell relative h-full min-h-0 overflow-hidden rounded-xl border border-white/10"
     >
       <button
         type="button"
@@ -266,7 +276,7 @@ export default function WallMap({
       )}
       <div
         ref={mapContainerRef}
-        className="walltrack-dark-map h-full min-h-[500px] w-full"
+        className="walltrack-dark-map h-full min-h-0 w-full"
       />
     </div>
   )

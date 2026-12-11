@@ -7,11 +7,11 @@ import {
   MapPin,
   Ruler,
   CalendarDays,
-  FolderKanban,
   CheckCircle2,
   AlertTriangle,
   Clock,
   Pencil,
+  ExternalLink,
 } from 'lucide-react'
 
 import { createClient } from '@/lib/supabase/server'
@@ -50,27 +50,11 @@ type Wall = {
   updated_at: string
 }
 
-type Project = {
-  id: string
-  project_name: string
-  description: string | null
-  status: string
-  start_date: string | null
-  end_date: string | null
-}
-
 const statusStyles: Record<string, string> = {
   active: 'bg-green-500/10 text-green-400',
   inactive: 'bg-gray-500/10 text-gray-400',
   under_maintenance: 'bg-orange-500/10 text-orange-400',
   removed: 'bg-red-500/10 text-red-400',
-}
-
-const projectStatusStyles: Record<string, string> = {
-  planning: 'bg-blue-500/10 text-blue-400',
-  active: 'bg-green-500/10 text-green-400',
-  completed: 'bg-gray-500/10 text-gray-400',
-  cancelled: 'bg-red-500/10 text-red-400',
 }
 
 function LoadingDetails() {
@@ -173,43 +157,6 @@ async function WallDetailsContent({
 
   const wall = wallData as Wall
 
-  const {
-    data: assignments,
-    error: assignmentsError,
-  } = await supabase
-    .from('wall_projects')
-    .select('project_id, installation_date, completion_date, notes')
-    .eq('wall_id', wall.id)
-
-  if (assignmentsError) {
-    console.error(
-      'Wall project assignments error:',
-      assignmentsError
-    )
-  }
-
-  const projectIds = (assignments ?? []).map(
-    (assignment) => assignment.project_id
-  )
-
-  let projects: Project[] = []
-
-  if (projectIds.length > 0) {
-    const { data: projectData, error: projectError } =
-      await supabase
-        .from('projects')
-        .select(
-          'id, project_name, description, status, start_date, end_date'
-        )
-        .in('id', projectIds)
-
-    if (projectError) {
-      console.error('Wall projects database error:', projectError)
-    }
-
-    projects = (projectData ?? []) as Project[]
-  }
-
   const location = [
     wall.address,
     wall.suburb,
@@ -285,6 +232,15 @@ async function WallDetailsContent({
                 <MapPin size={17} />
                 View on Map
               </Link>
+              <a
+                href={`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${wall.latitude},${wall.longitude}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/10 px-4 py-3 text-sm font-medium text-gray-300 transition hover:border-[#E7FF3C] hover:text-[#E7FF3C]"
+              >
+                <ExternalLink size={17} />
+                Street View
+              </a>
             </div>
           </div>
 
@@ -411,81 +367,6 @@ async function WallDetailsContent({
             </div>
 
             <div className="space-y-6">
-              <section className="rounded-xl border border-white/10 bg-[#1B1B1B] p-6">
-                <div className="mb-5 flex items-center gap-3">
-                  <FolderKanban size={20} className="text-[#E7FF3C]" />
-                  <h2 className="text-lg font-bold">Assigned Projects</h2>
-                </div>
-
-                {assignmentsError ? (
-                  <p className="text-sm text-red-400">
-                    Unable to load project assignments.
-                  </p>
-                ) : projects.length === 0 ? (
-                  <div className="py-6 text-center">
-                    <FolderKanban
-                      size={28}
-                      className="mx-auto text-gray-600"
-                    />
-                    <p className="mt-3 text-sm text-gray-400">
-                      No projects assigned
-                    </p>
-                    <p className="mt-1 text-xs text-gray-600">
-                      Project assignments will appear here.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    {projects.map((project) => {
-                      const assignment = assignments?.find(
-                        (item) => item.project_id === project.id
-                      )
-
-                      return (
-                        <div
-                          key={project.id}
-                          className="rounded-lg border border-white/10 bg-[#111111] p-4"
-                        >
-                          <h3 className="text-sm font-semibold">
-                            {project.project_name}
-                          </h3>
-
-                          <span
-                            className={`mt-2 inline-block rounded-full px-2.5 py-1 text-xs ${
-                              projectStatusStyles[project.status] ??
-                              'bg-gray-500/10 text-gray-400'
-                            }`}
-                          >
-                            {project.status}
-                          </span>
-
-                          {project.description && (
-                            <p className="mt-3 text-xs leading-5 text-gray-500">
-                              {project.description}
-                            </p>
-                          )}
-
-                          <div className="mt-4 space-y-2 text-xs text-gray-500">
-                            <p>
-                              Installation:{' '}
-                              {formattedDate(
-                                assignment?.installation_date ?? null
-                              )}
-                            </p>
-                            <p>
-                              Completion:{' '}
-                              {formattedDate(
-                                assignment?.completion_date ?? null
-                              )}
-                            </p>
-                          </div>
-                        </div>
-                      )
-                    })}
-                  </div>
-                )}
-              </section>
-
               <section className="rounded-xl border border-white/10 bg-[#1B1B1B] p-6">
                 <h2 className="mb-5 text-lg font-bold">
                   Registration Details

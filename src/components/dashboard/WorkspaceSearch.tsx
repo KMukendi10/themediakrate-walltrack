@@ -91,7 +91,7 @@ export default function WorkspaceSearch() {
             }
           }}
           maxLength={80}
-          placeholder="Search walls, projects, clients..."
+          placeholder="Search walls..."
           aria-label="Search workspace"
           aria-controls="workspace-search-results"
           className="min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-gray-500"

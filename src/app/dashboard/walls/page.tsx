@@ -10,7 +10,6 @@ import {
   Building2,
   CheckCircle2,
   AlertTriangle,
-  LayoutGrid,
   RefreshCw,
   Eye,
 } from 'lucide-react'
@@ -43,17 +42,6 @@ type Wall = {
   province: string | null
   width_m: number | null
   height_m: number | null
-  status: string
-}
-
-type WallProject = {
-  wall_id: string
-  project_id: string
-}
-
-type Project = {
-  id: string
-  project_name: string
   status: string
 }
 
@@ -107,66 +95,19 @@ async function WallsContent({
   }
   const isAdmin = profile?.role === 'admin'
 
-  const [
-    { data: wallsData, error: wallsError },
-    { data: wallProjectsData },
-    { data: projectsData },
-  ] = await Promise.all([
-    supabase
-      .from('walls')
-      .select(
-        'id, wall_code, name, description, wall_type, address, suburb, city, province, width_m, height_m, status'
-      )
-      .order('created_at', { ascending: false }),
-
-    supabase
-      .from('wall_projects')
-      .select('wall_id, project_id'),
-
-    supabase
-      .from('projects')
-      .select('id, project_name, status'),
-  ])
+  const { data: wallsData, error: wallsError } = await supabase
+    .from('walls')
+    .select(
+      'id, wall_code, name, description, wall_type, address, suburb, city, province, width_m, height_m, status'
+    )
+    .order('created_at', { ascending: false })
 
   const walls = (wallsData ?? []) as Wall[]
-  const wallProjects = (wallProjectsData ?? []) as WallProject[]
-  const projects = (projectsData ?? []) as Project[]
-
-  const activeProjectIds = new Set(
-    projects
-      .filter((project) => project.status === 'active')
-      .map((project) => project.id)
-  )
-
-  const activeAssignments = new Map<string, string[]>()
-
-  wallProjects.forEach((assignment) => {
-    if (!activeProjectIds.has(assignment.project_id)) {
-      return
-    }
-
-    const current = activeAssignments.get(assignment.wall_id) ?? []
-    current.push(assignment.project_id)
-    activeAssignments.set(assignment.wall_id, current)
-  })
 
   const activeWalls = walls.filter(
     (wall) => wall.status === 'active'
   )
-
-  const occupiedWalls = activeWalls.filter(
-    (wall) =>
-      (activeAssignments.get(wall.id)?.length ?? 0) > 0
-  )
-
-  const availableWalls = activeWalls.filter(
-    (wall) =>
-      (activeAssignments.get(wall.id)?.length ?? 0) === 0
-  )
-
-  const maintenanceWalls = walls.filter(
-    (wall) => wall.status === 'under_maintenance'
-  )
+  const otherWalls = walls.length - activeWalls.length
 
   const filteredWalls = walls.filter((wall) => {
     const searchableText = [
@@ -201,14 +142,6 @@ async function WallsContent({
     ]
       .filter(Boolean)
       .join(', ')
-  }
-
-  const getProjectNames = (wallId: string) => {
-    const projectIds = activeAssignments.get(wallId) ?? []
-
-    return projects
-      .filter((project) => projectIds.includes(project.id))
-      .map((project) => project.project_name)
   }
 
   return (
@@ -268,7 +201,7 @@ async function WallsContent({
             </div>
           )}
 
-          <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {[
               {
                 title: 'Total Walls',
@@ -277,21 +210,15 @@ async function WallsContent({
                 icon: Building2,
               },
               {
-                title: 'Occupied Walls',
-                value: occupiedWalls.length,
-                detail: 'Assigned to active projects',
+                title: 'Active Walls',
+                value: activeWalls.length,
+                detail: 'Available wall locations',
                 icon: CheckCircle2,
               },
               {
-                title: 'Available Walls',
-                value: availableWalls.length,
-                detail: 'Ready for campaigns',
-                icon: LayoutGrid,
-              },
-              {
-                title: 'Under Maintenance',
-                value: maintenanceWalls.length,
-                detail: 'Currently unavailable',
+                title: 'Other Statuses',
+                value: otherWalls,
+                detail: 'Inactive, maintenance or removed',
                 icon: AlertTriangle,
               },
             ].map((stat) => {
@@ -409,8 +336,6 @@ async function WallsContent({
               <div className="divide-y divide-white/10">
                 {filteredWalls.map((wall) => {
                   const location = getLocation(wall)
-                  const projectNames = getProjectNames(wall.id)
-
                   return (
                     <div
                       key={wall.id}
@@ -465,20 +390,6 @@ async function WallsContent({
                             )}
                         </div>
 
-                        {projectNames.length > 0 ? (
-                          <p className="mt-3 text-xs text-gray-400">
-                            Active projects:{' '}
-                            <span className="text-[#E7FF3C]">
-                              {projectNames.join(', ')}
-                            </span>
-                          </p>
-                        ) : (
-                          wall.status === 'active' && (
-                            <p className="mt-3 text-xs text-gray-500">
-                              Not currently assigned to an active project
-                            </p>
-                          )
-                        )}
                       </div>
 
                       <div className="flex shrink-0 flex-wrap items-center gap-3">

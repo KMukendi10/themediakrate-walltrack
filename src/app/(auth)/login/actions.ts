@@ -24,7 +24,7 @@ export async function login(formData: FormData) {
     redirect('/login?error=Invalid email or password')
   }
 
-  let destination = '/dashboard'
+  let destination = '/dashboard/map'
   if (data.user) {
     const { data: preferences, error: preferencesError } = await supabase
       .from('user_preferences')
