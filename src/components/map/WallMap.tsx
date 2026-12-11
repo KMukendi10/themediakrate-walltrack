@@ -230,7 +230,7 @@ export default function WallMap({
   return (
     <div
       ref={mapShellRef}
-      className="walltrack-map-shell relative h-full min-h-0 overflow-hidden rounded-xl border border-white/10"
+      className="walltrack-map-shell relative h-full min-h-[400px] overflow-hidden rounded-xl border border-white/10"
     >
       <button
         type="button"
@@ -276,7 +276,7 @@ export default function WallMap({
       )}
       <div
         ref={mapContainerRef}
-        className="walltrack-dark-map h-full min-h-0 w-full"
+        className="walltrack-dark-map h-full min-h-[400px] w-full"
       />
     </div>
   )

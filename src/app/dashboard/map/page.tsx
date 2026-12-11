@@ -80,7 +80,7 @@ async function MapContent({
       <div className="min-w-0 flex-1">
         <Topbar email={user.email ?? 'Employee'} />
 
-        <main className="flex min-h-[calc(100dvh-4rem)] flex-col p-6 lg:min-h-[calc(100dvh-5rem)] lg:p-8">
+        <main className="flex h-[calc(100dvh-4rem)] min-h-[calc(100dvh-4rem)] flex-col p-6 lg:h-[calc(100dvh-5rem)] lg:min-h-[calc(100dvh-5rem)] lg:p-8">
           <div className="mb-8">
             <p className="text-xs font-semibold tracking-[0.2em] text-[#E7FF3C]">
               LOCATION OVERVIEW
