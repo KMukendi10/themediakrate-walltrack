@@ -1,9 +1,6 @@
 export const SUPPORTED_DASHBOARD_PAGES = [
-  '/dashboard',
-  '/dashboard/walls',
   '/dashboard/map',
-  '/dashboard/projects',
-  '/dashboard/inspections',
+  '/dashboard/walls',
 ] as const
 
 export function isSupportedDashboardPage(

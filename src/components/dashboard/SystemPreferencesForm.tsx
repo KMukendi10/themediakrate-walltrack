@@ -35,7 +35,7 @@ export default function SystemPreferencesForm({
   const [dashboardPage, setDashboardPage] = useState<string>(
     isSupportedDashboardPage(initialPreferences?.default_dashboard_page)
       ? initialPreferences.default_dashboard_page
-      : '/dashboard'
+      : '/dashboard/map'
   )
 
   const [emailNotifications, setEmailNotifications] = useState(
@@ -157,19 +157,14 @@ export default function SystemPreferencesForm({
           onChange={(event) => setDashboardPage(event.target.value)}
           className={inputClass}
         >
-          <option value="/dashboard">Overview</option>
-          {SUPPORTED_DASHBOARD_PAGES.filter((page) => page !== '/dashboard').map(
-            (page) => (
-              <option key={page} value={page}>
-                {{
-                  '/dashboard/walls': 'Wall Management',
-                  '/dashboard/map': 'Wall Map',
-                  '/dashboard/projects': 'Projects',
-                  '/dashboard/inspections': 'Inspections',
-                }[page]}
-              </option>
-            )
-          )}
+          {SUPPORTED_DASHBOARD_PAGES.map((page) => (
+            <option key={page} value={page}>
+              {{
+                '/dashboard/walls': 'Wall Management',
+                '/dashboard/map': 'Wall Map',
+              }[page]}
+            </option>
+          ))}
         </select>
 
         <p className="mt-2 text-xs text-gray-500">

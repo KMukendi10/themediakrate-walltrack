@@ -9,9 +9,7 @@ import {
   LockKeyhole,
   Eye,
   Settings,
-  BriefcaseBusiness,
   PanelsTopLeft,
-  ClipboardCheck,
   Map,
   CheckCircle2,
   XCircle,
@@ -25,13 +23,6 @@ import Topbar from '@/components/dashboard/Topbar'
 
 const permissions = [
   {
-    name: 'Dashboard Overview',
-    description: 'View workspace statistics and summaries.',
-    icon: PanelsTopLeft,
-    admin: true,
-    employee: true,
-  },
-  {
     name: 'Wall Management',
     description: 'Access wall records and location information.',
     icon: PanelsTopLeft,
@@ -42,20 +33,6 @@ const permissions = [
     name: 'Wall Map',
     description: 'View registered advertising locations on the map.',
     icon: Map,
-    admin: true,
-    employee: true,
-  },
-  {
-    name: 'Project Management',
-    description: 'View projects and their assigned advertising walls.',
-    icon: BriefcaseBusiness,
-    admin: true,
-    employee: true,
-  },
-  {
-    name: 'Inspections',
-    description: 'Access wall inspection records and information.',
-    icon: ClipboardCheck,
     admin: true,
     employee: true,
   },
@@ -110,7 +87,7 @@ async function RolesContent() {
     .single()
 
   if (profile?.role !== 'admin') {
-    redirect('/dashboard')
+    redirect('/dashboard/map')
   }
 
   const { count: adminCount } = await supabase

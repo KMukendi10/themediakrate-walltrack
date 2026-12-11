@@ -1,6 +1,6 @@
 # WallTrack
 
-WallTrack is a portfolio prototype for managing advertising wall locations and the field work around them. It brings a searchable wall register, map, projects, inspections, inspection photos, and employee accounts into one workspace.
+WallTrack is a portfolio prototype for mapping and tracking The Media Krate's advertising walls. It brings the wall register and location map into one workspace.
 
 > **Prototype notice:** WallTrack is not production-ready. Use a separate Supabase project with synthetic data for public demonstrations. Do not enter real employee, client, or operational information.
 
@@ -13,17 +13,16 @@ The sign-in page is public, but the workspace requires an authorized account. No
 
 ## What it does
 
-- **Wall inventory and map:** Register and update advertising walls, track their location and status, and explore clustered wall markers on a street or satellite map.
-- **Projects:** Organize campaigns, associate clients, set project dates and status, and assign walls.
-- **Inspections:** Record a wall's condition, inspection date, notes, and photos; review inspection history and identify walls needing attention.
+- **Wall inventory and map:** Register and update advertising walls, track their location and status, and explore clustered wall markers on a street or satellite map that expands to fill the available workspace.
+- **Location imagery:** Open Google Street View from a wall marker or details page when captured imagery is available. This is not live video and requires no embedded imagery API.
 - **Employee administration:** Invite employees, manage account details and roles, and restrict administrative actions.
 - **Workspace settings:** Manage account, company, security, and display preferences.
 
 ### Example workflows
 
 1. Register a wall with its address and coordinates, then find it in the wall directory or on the map.
-2. Create a project and associate the walls used for it.
-3. Record an inspection from the field, add condition notes and photos, then review the record from the inspection history.
+2. Switch between street and satellite basemaps, select a wall marker, or open Street View imagery when available.
+3. Update a wall's location and status as your inventory changes.
 4. As an administrator, invite an employee and manage team access.
 
 ## Screenshots
@@ -41,7 +40,7 @@ The dashboard is protected by authentication, and screenshots of the current wor
 ## Architecture notes
 
 - Authenticated pages use server-side Supabase clients; interactive forms and the map use client components where needed.
-- Route handlers validate incoming project, inspection, and employee operations and enforce application-level roles.
+- Route handlers validate incoming wall and employee operations and enforce application-level roles.
 - The Supabase admin client is server-only and requires `SUPABASE_SECRET_KEY` only when an admin operation creates it.
 - The repository does not include database migrations or the deployed Row Level Security and Storage policies. Those must be verified in Supabase; application role checks do not replace RLS.
 - Deletions that span Postgres and Storage are not a single atomic transaction. The application reports incomplete cleanup for an administrator to investigate.
@@ -90,30 +89,28 @@ npm run build
 npm start
 ```
 
-The unit tests cover date formatting and project and inspection input validation. They do not connect to Supabase or exercise browser workflows.
+The unit tests cover date formatting and inventory import validation. They do not connect to Supabase or exercise browser workflows.
 
 ## Application routes
 
 | Route | Purpose |
 |---|---|
 | `/login` | Employee sign-in. |
-| `/dashboard` | Workspace summary and recent inspections. |
+| `/dashboard` | Redirects to the primary wall map. |
 | `/dashboard/walls` | Wall directory; `/new`, `/[id]`, and `/[id]/edit` register, view, and update walls. Administrators can permanently delete a wall and its related records and photos. |
-| `/dashboard/map` | Street and satellite map of registered wall locations; clusters zoom into dense areas. |
-| `/dashboard/projects` | Project directory; `/new`, `/[id]`, and `/[id]/edit` manage projects and wall assignments. |
-| `/dashboard/inspections` | Inspection history; `/new` and `/[id]` record and review inspections and photos. Administrators can permanently delete inspections. |
+| `/dashboard/map` | Street and satellite map of registered wall locations; clusters zoom into dense areas, and markers link to Street View imagery when available. |
 | `/dashboard/employees` | Administrator-only employee directory, invitation, editing, and account management. |
 | `/dashboard/settings` | Account, company, role, security, and preference pages. |
 
 ## Supabase setup and public-demo safety
 
-The application uses `profiles`, `user_preferences`, `clients`, `company_settings`, `walls`, `projects`, `wall_projects`, `inspections`, and `wall_photos` tables, plus the private `wall-photos` Storage bucket. This schema is inferred from application queries; migrations and generated database types are not included.
+The application uses `profiles`, `user_preferences`, `company_settings`, and `walls` for the current wall-tracking experience. Existing `clients`, `projects`, `wall_projects`, `inspections`, and `wall_photos` tables and records remain in Supabase and are no longer exposed as user-facing workflows. Existing wall and employee cleanup handlers may still operate on related records when those entities are explicitly deleted. This schema is inferred from application queries; migrations and generated database types are not included.
 
 Administrators can import the 92 locations in The Media Krate's December 2026 site inventory from **Wall Management → Import TMK inventory**. The importer keeps every spreadsheet entry, including co-located entries, and can be run again safely; imported rows retain their source index in the description. Imported locations appear in the wall directory and on the map.
 
 Before deploying a public demo:
 
-1. Use a separate Supabase project populated only with synthetic walls, clients, employees, projects, and inspection photos.
+1. Use a separate Supabase project populated only with synthetic walls and employees.
 2. Verify Row Level Security on every table and access policies on the Storage bucket. Do not rely on the UI or application role checks as the only protection.
 3. Configure Supabase Auth redirect URLs and invitation email settings for the deployment domain.
 4. Add the three variables above to the hosting provider. Keep `SUPABASE_SECRET_KEY` server-only.
@@ -126,5 +123,4 @@ Never commit `.env.local`, Supabase secrets, database exports, or real user and 
 
 - No schema migrations, generated database types, or automated Supabase policy setup are included.
 - Automated checks do not include live database or end-to-end browser tests.
-- Cross-request duplicate inspection prevention and race-safe uniqueness for project-wall assignments require database-level constraints.
 - Verify employee invitation and profile-trigger behavior in the target Supabase project before relying on its cleanup path.

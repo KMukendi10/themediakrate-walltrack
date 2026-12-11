@@ -80,7 +80,7 @@ async function MapContent({
       <div className="min-w-0 flex-1">
         <Topbar email={user.email ?? 'Employee'} />
 
-        <main className="p-6 lg:p-8">
+        <main className="flex min-h-[calc(100dvh-4rem)] flex-col p-6 lg:min-h-[calc(100dvh-5rem)] lg:p-8">
           <div className="mb-8">
             <p className="text-xs font-semibold tracking-[0.2em] text-[#E7FF3C]">
               LOCATION OVERVIEW
@@ -161,7 +161,7 @@ async function MapContent({
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-white/10 bg-[#1B1B1B]">
+          <div className="walltrack-map-frame mb-4 min-h-[400px] flex-1 overflow-hidden rounded-xl border border-white/10 bg-[#1B1B1B]">
             <WallMap
               walls={walls}
               selectedWallId={selectedWallId}
@@ -174,8 +174,8 @@ async function MapContent({
             </div>
           )}
 
-          <p className="mt-4 text-xs text-gray-500">
-            Imagery attribution is shown on the map. Wall pins use the coordinates saved in WallTrack; satellite imagery may be out of date or less precise than the pin.
+          <p className="text-xs text-gray-500">
+            Imagery attribution is shown on the map. Google Street View opens separately and shows captured imagery where available, not live video. Wall pins use saved coordinates; satellite imagery may be out of date or less precise than the pin.
           </p>
         </main>
       </div>
