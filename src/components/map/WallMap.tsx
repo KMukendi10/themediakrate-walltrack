@@ -2,7 +2,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Maximize2, Minimize2 } from 'lucide-react'
+import { Maximize2, Minimize2, Map as MapIcon, Satellite } from 'lucide-react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet.markercluster'
@@ -28,8 +28,8 @@ const wallIcon = L.divIcon({
   className: '',
   html: `
     <div style="
-      width: 34px;
-      height: 34px;
+      width: 42px;
+      height: 42px;
       background: #E7FF3C;
       border: 3px solid #111111;
       border-radius: 50% 50% 50% 0;
@@ -40,17 +40,40 @@ const wallIcon = L.divIcon({
       box-shadow: 0 3px 12px rgba(0,0,0,0.4);
     ">
       <div style="
-        width: 9px;
-        height: 9px;
+        width: 11px;
+        height: 11px;
         background: #111111;
         border-radius: 50%;
       "></div>
     </div>
   `,
-  iconSize: [34, 34],
-  iconAnchor: [17, 34],
-  popupAnchor: [0, -34],
+  iconSize: [42, 42],
+  iconAnchor: [21, 42],
+  popupAnchor: [0, -42],
 })
+
+type Basemap = 'street' | 'satellite'
+
+function createBasemap(style: Basemap) {
+  if (style === 'satellite') {
+    return L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      {
+        attribution:
+          'Imagery &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community',
+        maxZoom: 19,
+        className: 'walltrack-satellite-tiles',
+      }
+    )
+  }
+
+  return L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 19,
+    className: 'walltrack-street-tiles',
+  })
+}
 
 export default function WallMap({
   walls,
@@ -59,6 +82,9 @@ export default function WallMap({
   const mapShellRef = useRef<HTMLDivElement>(null)
   const mapContainerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
+  const tileLayerRef = useRef<L.TileLayer | null>(null)
+  const basemapRef = useRef<Basemap>('street')
+  const [basemap, setBasemap] = useState<Basemap>('street')
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [fullscreenError, setFullscreenError] = useState('')
 
@@ -82,26 +108,33 @@ export default function WallMap({
       walls.length > 0
         ? [walls[0].latitude, walls[0].longitude]
         : [-26.2041, 28.0473]
-    const map = L.map(container, { scrollWheelZoom: true }).setView(
-      center,
-      walls.length > 0 ? 12 : 10
-    )
+    const map = L.map(container, {
+      scrollWheelZoom: true,
+      zoomSnap: 0.5,
+      zoomDelta: 0.5,
+      wheelPxPerZoomLevel: 120,
+      wheelDebounceTime: 40,
+      zoomAnimation: true,
+      fadeAnimation: true,
+      markerZoomAnimation: true,
+    }).setView(center, walls.length > 0 ? 12 : 10)
     mapRef.current = map
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    }).addTo(map)
+    tileLayerRef.current = createBasemap(basemapRef.current).addTo(map)
 
     const markerGroup = L.markerClusterGroup({
       maxClusterRadius: 60,
       spiderfyOnMaxZoom: true,
-      iconCreateFunction: (cluster) =>
-        L.divIcon({
+      iconCreateFunction: (cluster) => {
+        const count = cluster.getChildCount()
+        cluster.options.title = `${count} walls in this area. Activate to zoom in.`
+        cluster.options.alt = `${count} clustered wall locations`
+        return L.divIcon({
           className: 'walltrack-marker-cluster',
-          html: `<span title="${cluster.getChildCount()} walls in this area" aria-label="${cluster.getChildCount()} walls in this area">${cluster.getChildCount()}</span>`,
-          iconSize: L.point(42, 42),
-        }),
+          html: `<span aria-hidden="true">${count}</span>`,
+          iconSize: L.point(48, 48),
+        })
+      },
     })
     const markerById = new Map<string, L.Marker>()
 
@@ -122,7 +155,10 @@ export default function WallMap({
       status.textContent = `Status: ${wall.status.replaceAll('_', ' ')}`
 
       const marker = L.marker([wall.latitude, wall.longitude], { icon: wallIcon })
+        .setZIndexOffset(1000)
         .bindPopup(popup)
+      marker.options.title = `${wall.wall_code}: ${wall.name}. Activate to view wall details.`
+      marker.options.alt = `Map pin for ${wall.wall_code}: ${wall.name}`
       markerById.set(wall.id, marker)
       markerGroup.addLayer(marker)
     }
@@ -136,14 +172,31 @@ export default function WallMap({
       const bounds = L.latLngBounds(
         walls.map((wall) => [wall.latitude, wall.longitude])
       )
-      map.fitBounds(bounds, { padding: [50, 50], maxZoom: 14 })
+      map.fitBounds(bounds, { padding: [60, 60], maxZoom: 14, animate: true })
     }
 
     return () => {
       mapRef.current = null
+      tileLayerRef.current = null
       map.remove()
     }
   }, [walls, selectedWallId])
+
+  function changeBasemap(nextBasemap: Basemap) {
+    if (basemapRef.current === nextBasemap) return
+
+    basemapRef.current = nextBasemap
+    setBasemap(nextBasemap)
+
+    const map = mapRef.current
+    if (!map) return
+
+    if (tileLayerRef.current) {
+      map.removeLayer(tileLayerRef.current)
+    }
+
+    tileLayerRef.current = createBasemap(nextBasemap).addTo(map)
+  }
 
   async function toggleFullscreen() {
     const mapShell = mapShellRef.current
@@ -179,6 +232,30 @@ export default function WallMap({
         {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
         <span>{isFullscreen ? 'Exit fullscreen' : 'Full screen'}</span>
       </button>
+      <div
+        role="group"
+        aria-label="Map imagery"
+        className="absolute bottom-5 left-3 z-[1000] flex rounded-lg border border-white/15 bg-[#171717]/95 p-1 shadow-lg"
+      >
+        <button
+          type="button"
+          onClick={() => changeBasemap('street')}
+          aria-pressed={basemap === 'street'}
+          className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium text-white transition hover:text-[#E7FF3C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E7FF3C] aria-pressed:bg-[#E7FF3C] aria-pressed:text-black"
+        >
+          <MapIcon size={17} aria-hidden="true" />
+          <span>Street</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => changeBasemap('satellite')}
+          aria-pressed={basemap === 'satellite'}
+          className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium text-white transition hover:text-[#E7FF3C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E7FF3C] aria-pressed:bg-[#E7FF3C] aria-pressed:text-black"
+        >
+          <Satellite size={17} aria-hidden="true" />
+          <span>Satellite</span>
+        </button>
+      </div>
       {fullscreenError && (
         <p
           role="alert"
