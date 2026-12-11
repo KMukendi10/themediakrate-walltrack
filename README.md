@@ -13,7 +13,7 @@ The sign-in page is public, but the workspace requires an authorized account. No
 
 ## What it does
 
-- **Wall inventory and map:** Register and update advertising walls, track their location and status, and view wall markers on an interactive map.
+- **Wall inventory and map:** Register and update advertising walls, track their location and status, and explore clustered wall markers on a street or satellite map.
 - **Projects:** Organize campaigns, associate clients, set project dates and status, and assign walls.
 - **Inspections:** Record a wall's condition, inspection date, notes, and photos; review inspection history and identify walls needing attention.
 - **Employee administration:** Invite employees, manage account details and roles, and restrict administrative actions.
@@ -99,7 +99,7 @@ The unit tests cover date formatting and project and inspection input validation
 | `/login` | Employee sign-in. |
 | `/dashboard` | Workspace summary and recent inspections. |
 | `/dashboard/walls` | Wall directory; `/new`, `/[id]`, and `/[id]/edit` register, view, and update walls. Administrators can permanently delete a wall and its related records and photos. |
-| `/dashboard/map` | Map of registered wall locations. |
+| `/dashboard/map` | Street and satellite map of registered wall locations; clusters zoom into dense areas. |
 | `/dashboard/projects` | Project directory; `/new`, `/[id]`, and `/[id]/edit` manage projects and wall assignments. |
 | `/dashboard/inspections` | Inspection history; `/new` and `/[id]` record and review inspections and photos. Administrators can permanently delete inspections. |
 | `/dashboard/employees` | Administrator-only employee directory, invitation, editing, and account management. |

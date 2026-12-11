@@ -91,7 +91,7 @@ async function MapContent({
             </h1>
 
             <p className="mt-2 text-sm text-gray-400">
-              View and locate your registered advertising walls.
+              Explore your wall locations using street or satellite imagery.
             </p>
           </div>
 
@@ -174,8 +174,8 @@ async function MapContent({
             </div>
           )}
 
-          <p className="mt-4 text-xs text-gray-600">
-            Map data is supplied by OpenStreetMap. Wall locations use the coordinates saved in WallTrack.
+          <p className="mt-4 text-xs text-gray-500">
+            Imagery attribution is shown on the map. Wall pins use the coordinates saved in WallTrack; satellite imagery may be out of date or less precise than the pin.
           </p>
         </main>
       </div>
