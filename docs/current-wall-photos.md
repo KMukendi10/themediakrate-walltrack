@@ -1,6 +1,6 @@
 # Current Wall Photos
 
-**Status: Proposed; not implemented.**
+**Status: Implemented for manual photo uploads and optional Google Street View thumbnails.**
 
 ## Purpose
 
@@ -9,17 +9,16 @@ Show what a wall looks like based on a recent photo captured at the location. Ma
 ## Recommended workflow
 
 1. A user opens a wall from the map or wall directory.
-2. They choose **Add current photo**, then take a photo on their device or upload one.
+2. On the wall details page, they choose **Add current photo**, then take a photo on their device or upload one.
 3. The photo is saved to that wall without replacing older photos.
-4. The map popup shows the latest on-site photo as a thumbnail, with its date and a link to the wall's photo gallery.
-5. The wall page shows the latest photo, when it was captured or uploaded, who added it, and any note.
-6. Users can review earlier photos to compare the wall's condition over time.
+4. The map popup shows the latest team photo as a thumbnail and links to the wall details page.
+5. The wall page shows recent photos and their upload dates.
 
 ## Map popup
 
-The popup should keep the wall code, name, address, and status, then show one recent on-site photo preview. Selecting the preview or **View photos** opens the wall's full photo history; this keeps the map popup useful without crowding it with a large gallery.
+The popup keeps the wall code, name, address, and status, then shows the latest team photo and an optional Google Street View thumbnail. Use the existing **Open Street View** link for the interactive Google Maps view.
 
-If no on-site photo has been submitted, show a clear “No wall photos yet” message and keep the existing Street View link as optional location context. Do not use an old Street View or satellite image as a substitute for a current wall photo.
+If no team photo has been submitted, the popup still shows Street View when the API key and coverage are available. Street View is not a substitute for a current wall photo.
 
 ## Information to record
 
@@ -39,9 +38,9 @@ Street View and satellite basemaps can remain as supplementary location context.
 
 ## Google Street View thumbnail option
 
-The map popup could also show a Google Street View Static API image when Google has panorama coverage near the wall. The thumbnail can link to Google Maps for the interactive panorama. This is a static, previously captured image—not a live view—and the nearest panorama may not show the wall itself.
+The map popup can show a Google Street View Static API image when Google has panorama coverage near the wall. This is a static, previously captured image—not a live view—and the nearest panorama may not show the wall itself.
 
-This option requires a Google Cloud project, the Street View Static API enabled, an API key, and a billing account. Google's current pricing page lists a monthly free usage cap for Static Street View requests, then charges per request above that cap; check the [current pricing](https://developers.google.com/maps/billing-and-pricing/pricing) before launch. Restrict the key and set usage quotas and budget alerts. If Google has no imagery for a location, show the on-site photo if one exists or a clear no-imagery state.
+This option requires a Google Cloud project, the Street View Static API enabled, an API key, and a billing account. Set `NEXT_PUBLIC_GOOGLE_STREET_VIEW_API_KEY` in the local environment and deployment environment. Requests are made only when a marker popup opens, not for every wall when the map first loads. Google's current pricing page lists a monthly free usage cap for Static Street View requests, then charges per request above that cap; check the [current pricing](https://developers.google.com/maps/billing-and-pricing/pricing) before launch. Restrict the key by website referrer and API, set usage quotas and budget alerts. If Google has no imagery for a location, the popup shows an unavailable message.
 
 See Google's [Street View Static API overview](https://developers.google.com/maps/documentation/streetview/overview) for request and security requirements.
 

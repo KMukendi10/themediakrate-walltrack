@@ -2,6 +2,7 @@ import { Suspense } from 'react'
 import { connection } from 'next/server'
 import { redirect, notFound } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import {
   ArrowLeft,
   MapPin,
@@ -18,6 +19,7 @@ import { createClient } from '@/lib/supabase/server'
 import Sidebar from '@/components/dashboard/Sidebar'
 import Topbar from '@/components/dashboard/Topbar'
 import DeleteWallButton from '@/components/dashboard/DeleteWallButton'
+import WallPhotoUploader from '@/components/dashboard/WallPhotoUploader'
 import { getUserDatePreferences } from '@/lib/user-date-preferences'
 import { formatAppDate } from '@/lib/date-format'
 
@@ -157,6 +159,35 @@ async function WallDetailsContent({
 
   const wall = wallData as Wall
 
+  const { data: photoRecords, error: photosError } = await supabase
+    .from('wall_photos')
+    .select('id, image_path, caption, created_at')
+    .eq('wall_id', wall.id)
+    .eq('photo_type', 'wall')
+    .order('created_at', { ascending: false })
+    .limit(20)
+
+  if (photosError) {
+    console.error('Wall photos lookup error:', photosError)
+  }
+
+  const photos = await Promise.all(
+    (photoRecords ?? []).map(async (photo) => {
+      const { data, error: signedUrlError } = await supabase.storage
+        .from('wall-photos')
+        .createSignedUrl(photo.image_path, 60 * 60)
+
+      if (signedUrlError) {
+        console.error('Wall photo URL error:', signedUrlError)
+      }
+
+      return {
+        ...photo,
+        signedUrl: data?.signedUrl ?? null,
+      }
+    })
+  )
+
   const location = [
     wall.address,
     wall.suburb,
@@ -246,6 +277,70 @@ async function WallDetailsContent({
 
           <div className="grid gap-6 xl:grid-cols-3">
             <div className="space-y-6 xl:col-span-2">
+              <section className="rounded-xl border border-white/10 bg-[#1B1B1B] p-6">
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-lg font-bold">Wall photos</h2>
+                    <p className="mt-1 text-sm text-gray-500">
+                      Team-captured photos, newest first. Photos show the wall as of their capture date.
+                    </p>
+                  </div>
+                  <WallPhotoUploader wallId={wall.id} />
+                </div>
+
+                {photosError ? (
+                  <p role="alert" className="text-sm text-red-400">
+                    Unable to load wall photos. Check photo storage and database permissions.
+                  </p>
+                ) : photos.length === 0 ? (
+                  <p className="rounded-lg border border-white/10 bg-[#111111] p-5 text-sm text-gray-400">
+                    No team photos have been added to this wall yet.
+                  </p>
+                ) : (
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    {photos.map((photo) => (
+                      <article
+                        key={photo.id}
+                        className="overflow-hidden rounded-lg border border-white/10 bg-[#111111]"
+                      >
+                        {photo.signedUrl ? (
+                          <a
+                            href={photo.signedUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="block"
+                          >
+                            <Image
+                              src={photo.signedUrl}
+                              alt={photo.caption || `Photo of ${wall.name}`}
+                              width={1200}
+                              height={900}
+                              unoptimized
+                              className="h-52 w-full object-cover"
+                            />
+                          </a>
+                        ) : (
+                          <div className="flex h-52 items-center justify-center text-sm text-gray-500">
+                            Photo unavailable
+                          </div>
+                        )}
+                        <div className="p-3">
+                          <p className="text-sm text-gray-200">
+                            {photo.caption || 'Wall photo'}
+                          </p>
+                          <time
+                            dateTime={photo.created_at}
+                            className="mt-1 block text-xs text-gray-500"
+                          >
+                            Uploaded {formattedDate(photo.created_at)}
+                          </time>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </section>
+
               <section className="rounded-xl border border-white/10 bg-[#1B1B1B] p-6">
                 <h2 className="mb-6 text-lg font-bold">
                   General Information

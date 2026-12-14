@@ -14,17 +14,18 @@ The sign-in page is public, but the workspace requires an authorized account. No
 ## What it does
 
 - **Wall inventory and map:** Register and update advertising walls, track their location and status, and explore clustered wall markers on a street or satellite map that expands to fill the available workspace.
-- **Location imagery:** Open Google Street View from a wall marker or details page when captured imagery is available. This is not live video and requires no embedded imagery API.
-- **Current wall photos (proposed):** The app does not yet collect on-site photos. The [design note](docs/current-wall-photos.md) describes a photo preview in each map popup and a gallery on the wall page.
+- **Location imagery:** View a Google Street View thumbnail in a map popup when coverage and an API key are available; open the interactive view in Google Maps. Street View is captured imagery, not live video.
+- **Current wall photos:** Employees can upload wall photos from a wall's details page. The newest photo appears on the map pin popup, and the details page keeps the recent photo history.
 - **Employee administration:** Invite employees, manage account details and roles, and restrict administrative actions.
 - **Workspace settings:** Manage account, company, security, and display preferences.
 
 ### Example workflows
 
 1. Register a wall with its address and coordinates, then find it in the wall directory or on the map.
-2. Switch between street and satellite basemaps, select a wall marker, or open Street View imagery when available.
-3. Update a wall's location and status as your inventory changes.
-4. As an administrator, invite an employee and manage team access.
+2. Switch between street and satellite basemaps, select a wall marker to inspect its latest photo, or open Street View imagery when available.
+3. Upload a wall photo from its details page to record its appearance as of that date.
+4. Update a wall's location and status as your inventory changes.
+5. As an administrator, invite an employee and manage team access.
 
 ## Screenshots
 
@@ -68,9 +69,10 @@ The dashboard is protected by authentication, and screenshots of the current wor
    NEXT_PUBLIC_SUPABASE_URL=
    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
    SUPABASE_SECRET_KEY=
+   NEXT_PUBLIC_GOOGLE_STREET_VIEW_API_KEY=
    ```
 
-   Get the URL and publishable key from your Supabase project's API settings. The secret key is only for server-side Auth Admin and cleanup operations. Never add a `NEXT_PUBLIC_` prefix to it, and never commit `.env.local`.
+   Get the URL and publishable key from your Supabase project's API settings. The secret key is only for server-side Auth Admin and cleanup operations. Never add a `NEXT_PUBLIC_` prefix to it, and never commit `.env.local`. The optional Google key is used by the browser for Street View Static images; restrict it by website referrer and API in Google Cloud, and set quotas and billing alerts.
 
 3. Start the development server:
 
@@ -105,7 +107,7 @@ The unit tests cover date formatting and inventory import validation. They do no
 
 ## Supabase setup and public-demo safety
 
-The application uses `profiles`, `user_preferences`, `company_settings`, and `walls` for the current wall-tracking experience. Existing `clients`, `projects`, `wall_projects`, `inspections`, and `wall_photos` tables and records remain in Supabase and are no longer exposed as user-facing workflows. Existing wall and employee cleanup handlers may still operate on related records when those entities are explicitly deleted. This schema is inferred from application queries; migrations and generated database types are not included.
+The application uses `profiles`, `user_preferences`, `company_settings`, `walls`, and `wall_photos` for the current wall-tracking experience. Existing `clients`, `projects`, `wall_projects`, `inspections`, and their historical photo records remain in Supabase and are no longer exposed as user-facing workflows. WallTrack stores new wall photos in the existing `wall-photos` bucket and metadata table. Verify that database and Storage RLS policies permit authorized users to upload and view photos; migrations and generated database types are not included.
 
 Administrators can import the 92 locations in The Media Krate's December 2026 site inventory from **Wall Management → Import TMK inventory**. The importer keeps every spreadsheet entry, including co-located entries, and can be run again safely; imported rows retain their source index in the description. Imported locations appear in the wall directory and on the map.
 
@@ -114,8 +116,8 @@ Before deploying a public demo:
 1. Use a separate Supabase project populated only with synthetic walls and employees.
 2. Verify Row Level Security on every table and access policies on the Storage bucket. Do not rely on the UI or application role checks as the only protection.
 3. Configure Supabase Auth redirect URLs and invitation email settings for the deployment domain.
-4. Add the three variables above to the hosting provider. Keep `SUPABASE_SECRET_KEY` server-only.
-5. Test sign-in, employee permissions, photo uploads and signed URLs, and destructive operations using non-production data.
+4. Add the Supabase variables above to the hosting provider. Keep `SUPABASE_SECRET_KEY` server-only. Configure the optional Google Street View key with HTTP-referrer and API restrictions, usage quotas, and budget alerts.
+5. Test sign-in, employee permissions, wall photo uploads and signed URLs, and destructive operations using non-production data.
 6. Only share demo credentials if the demo account is isolated, read-only where practical, and routinely reset.
 
 Never commit `.env.local`, Supabase secrets, database exports, or real user and company data. The repository ignores `.env*`; `.env.example` is the blank template safe to share.

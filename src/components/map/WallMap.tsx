@@ -6,6 +6,7 @@ import { Maximize2, Minimize2, Map as MapIcon, Satellite } from 'lucide-react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet.markercluster'
+import { getGoogleStreetViewImageUrl } from '@/lib/google-street-view'
 
 type Wall = {
   id: string
@@ -17,11 +18,15 @@ type Wall = {
   suburb: string | null
   city: string | null
   status: string
+  currentPhotoUrl?: string
+  currentPhotoCaption?: string | null
+  currentPhotoCreatedAt?: string
 }
 
 export type WallMapProps = {
   walls: Wall[]
   selectedWallId?: string
+  streetViewApiKey?: string
 }
 
 const wallIcon = L.divIcon({
@@ -78,6 +83,7 @@ function createBasemap(style: Basemap) {
 export default function WallMap({
   walls,
   selectedWallId,
+  streetViewApiKey,
 }: WallMapProps) {
   const mapShellRef = useRef<HTMLDivElement>(null)
   const mapContainerRef = useRef<HTMLDivElement>(null)
@@ -139,7 +145,7 @@ export default function WallMap({
     const markerById = new Map<string, L.Marker>()
 
     for (const wall of walls) {
-      const popup = L.DomUtil.create('div', 'min-w-[180px] text-black')
+      const popup = L.DomUtil.create('div', 'min-w-[220px] max-w-[280px] text-black')
       const code = L.DomUtil.create('p', 'text-xs font-semibold text-gray-500', popup)
       code.textContent = wall.wall_code
 
@@ -154,6 +160,67 @@ export default function WallMap({
       const status = L.DomUtil.create('p', 'mt-2 text-xs font-semibold', popup)
       status.textContent = `Status: ${wall.status.replaceAll('_', ' ')}`
 
+      if (wall.currentPhotoUrl) {
+        const currentPhotoSection = L.DomUtil.create('div', 'mt-3', popup)
+        const currentPhotoLabel = L.DomUtil.create(
+          'p',
+          'mb-1 text-xs font-semibold text-gray-700',
+          currentPhotoSection
+        )
+        currentPhotoLabel.textContent = 'Latest team photo'
+
+        const currentPhoto = L.DomUtil.create(
+          'img',
+          'block h-[120px] w-full rounded object-cover',
+          currentPhotoSection
+        )
+        currentPhoto.src = wall.currentPhotoUrl
+        currentPhoto.alt = wall.currentPhotoCaption || `Latest photo of ${wall.name}`
+
+        if (wall.currentPhotoCreatedAt) {
+          const photoDate = L.DomUtil.create(
+            'time',
+            'mt-1 block text-[11px] text-gray-500',
+            currentPhotoSection
+          )
+          photoDate.dateTime = wall.currentPhotoCreatedAt
+          photoDate.textContent = `Added ${new Date(wall.currentPhotoCreatedAt).toLocaleDateString()}`
+        }
+      }
+
+      const googlePreview = L.DomUtil.create('div', 'mt-3', popup)
+      const googleImage = L.DomUtil.create(
+        'img',
+        'hidden h-[120px] w-full rounded object-cover',
+        googlePreview
+      )
+      googleImage.alt = `Google Street View near ${wall.name}`
+      googleImage.width = 480
+      googleImage.height = 240
+
+      const googleStatus = L.DomUtil.create(
+        'p',
+        'text-xs text-gray-500',
+        googlePreview
+      )
+      googleStatus.textContent = streetViewApiKey
+        ? 'Loading Google Street View…'
+        : 'Street View image preview is not configured.'
+
+      const streetViewImageUrl = getGoogleStreetViewImageUrl(
+        wall.latitude,
+        wall.longitude,
+        streetViewApiKey
+      )
+      googleImage.addEventListener('load', () => {
+        googleImage.classList.remove('hidden')
+        googleStatus.textContent = ''
+      })
+      googleImage.addEventListener('error', () => {
+        googleImage.classList.add('hidden')
+        googleStatus.textContent = 'Street View image unavailable for this location.'
+      })
+
       const streetView = L.DomUtil.create(
         'a',
         'mt-3 inline-block text-xs font-semibold text-blue-700 underline',
@@ -167,6 +234,11 @@ export default function WallMap({
       const marker = L.marker([wall.latitude, wall.longitude], { icon: wallIcon })
         .setZIndexOffset(1000)
         .bindPopup(popup)
+      marker.on('popupopen', () => {
+        if (streetViewImageUrl && !googleImage.hasAttribute('src')) {
+          googleImage.src = streetViewImageUrl
+        }
+      })
       marker.options.title = `${wall.wall_code}: ${wall.name}. Activate to view wall details.`
       marker.options.alt = `Map pin for ${wall.wall_code}: ${wall.name}`
       markerById.set(wall.id, marker)
@@ -190,7 +262,7 @@ export default function WallMap({
       tileLayerRef.current = null
       map.remove()
     }
-  }, [walls, selectedWallId])
+  }, [walls, selectedWallId, streetViewApiKey])
 
   function changeBasemap(nextBasemap: Basemap) {
     if (basemapRef.current === nextBasemap) return
