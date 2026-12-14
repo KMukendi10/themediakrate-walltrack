@@ -15,6 +15,7 @@ The sign-in page is public, but the workspace requires an authorized account. No
 
 - **Wall inventory and map:** Register and update advertising walls, track their location and status, and explore clustered wall markers on a street or satellite map that expands to fill the available workspace.
 - **Location imagery:** Open Google Street View from a wall marker or details page when captured imagery is available. This is not live video and requires no embedded imagery API.
+- **Current wall photos (proposed):** The app does not yet collect on-site photos. The [design note](docs/current-wall-photos.md) describes a photo preview in each map popup and a gallery on the wall page.
 - **Employee administration:** Invite employees, manage account details and roles, and restrict administrative actions.
 - **Workspace settings:** Manage account, company, security, and display preferences.
 

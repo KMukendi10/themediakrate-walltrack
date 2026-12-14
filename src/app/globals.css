@@ -44,16 +44,25 @@ body {
 }
 
 .walltrack-marker-cluster {
-  align-items: center;
   background: #e7ff3c;
   border: 3px solid #111111;
   border-radius: 50%;
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4);
+  box-sizing: border-box;
   color: #111111;
   display: flex;
+  align-items: center;
+  justify-content: center;
   font-size: 14px;
   font-weight: 700;
-  justify-content: center;
+  line-height: 1;
+  text-align: center;
+}
+
+.walltrack-marker-cluster span {
+  display: block;
+  line-height: 1;
+  text-align: center;
 }
 
 .walltrack-map-shell:fullscreen {
